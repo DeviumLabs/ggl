@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from "react";
-import api from "../../../services/api";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,37 +13,35 @@ import ZoomLens from "../../../components/zoom-lens";
 import { motionDuration, motionEase, motionOffset } from "../../../components/animations/motionTokens";
 import { trackProductView, trackRequestQuoteClick, trackProductVariantSelect, trackScrollDepth, trackProductEngagement } from "../../../lib/analytics/events";
 import { productPageTitle } from "../../../lib/seo/pageTitle";
+import { productJsonLd, breadcrumbJsonLd } from "../../../lib/seo/buildJsonLd";
+import { categories as allCategories, getAllProductPaths, getCategoryBySlug, getProductBySlugs } from "../../../lib/catalog";
 
-export async function getServerSideProps(context) {
-  const categoria = String(context.params?.categoria || "");
-  const produto = String(context.params?.produto || "");
+const SITE_URL = "https://www.gglmoveis.com.br";
 
-  try {
-    const [resProduct, resCategories] = await Promise.all([
-      api.get(`/products?category=${categoria}&product=${produto}`),
-      api.get(`/category?category=all`)
-    ]);
+// O catálogo é estático (lib/catalog), então a página é gerada no build/ISR direto dele.
+// Antes, o getServerSideProps fazia uma requisição HTTP para a própria API a cada acesso:
+// qualquer falha/timeout nessa chamada virava 404 para o Googlebot.
+export async function getStaticPaths() {
+  return { paths: getAllProductPaths(), fallback: "blocking" };
+}
 
-    const productData = resProduct?.data || null;
-    const categoriesData = resCategories?.data || null;
+export async function getStaticProps({ params }) {
+  const categoria = String(params?.categoria || "");
+  const produto = String(params?.produto || "");
 
-    if (!productData || productData?.error) return { notFound: true };
-    if (!categoriesData?.categoryArray?.length) return { notFound: true };
+  const product = getProductBySlugs(categoria, produto);
+  const category = getCategoryBySlug(categoria);
+  if (!product || !category) return { notFound: true };
 
-    const category =
-      categoriesData.categoryArray.find((c) => c?.slug === categoria) || null;
-
-    return {
-      props: {
-        product: productData,
-        categories: categoriesData,
-        categoria,
-        category
-      }
-    };
-  } catch (e) {
-    return { notFound: true };
-  }
+  return {
+    props: {
+      product,
+      categories: { categoryArray: allCategories },
+      categoria,
+      category
+    },
+    revalidate: 300
+  };
 }
 
 export default function SingleProduct({ product, categories, categoria, category: categoryFromServer }) {
@@ -249,53 +246,39 @@ export default function SingleProduct({ product, categories, categoria, category
     );
   };
 
-  const canonical = `https://www.gglmoveis.com.br/produtos/${categoria}/${product.slug}`;
+  const canonical = `${SITE_URL}/produtos/${categoria}/${product.slug}`;
   const badgeLabel = product?.badge || cat?.badge || "";
+  const fullName = `${cat?.singleName || ""} ${product.name}`.trim();
   const absoluteImages = images.map((img) =>
-    typeof img === "string" && img.startsWith("http") ? img : `https://www.gglmoveis.com.br${img}`
+    typeof img === "string" && img.startsWith("http") ? img : `${SITE_URL}${img}`
   );
-  const ogImage = absoluteImages[0] || "https://www.gglmoveis.com.br/assets/placeholder.png";
+  const ogImage = absoluteImages[0] || `${SITE_URL}/assets/placeholder.png`;
   const metaDescription =
+    product.seoDescription ||
     product.description ||
     cat?.description ||
     "Conheça os móveis de aço da GGL: qualidade, durabilidade e acabamento superior.";
-  const pageTitle = productPageTitle(cat?.name || categoria, product?.name);
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.gglmoveis.com.br/" },
-      { "@type": "ListItem", position: 2, name: "Produtos", item: "https://www.gglmoveis.com.br/produtos" },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: cat?.name || categoria,
-        item: `https://www.gglmoveis.com.br/produtos/${categoria}`
-      },
-      { "@type": "ListItem", position: 4, name: `${cat?.singleName || ""} ${product.name}`.trim(), item: canonical }
+  const pageTitle = product.seoTitle || productPageTitle(cat?.singleName || cat?.name || categoria, product?.name);
+  const breadcrumbJson = breadcrumbJsonLd({
+    items: [
+      { name: "Home", url: `${SITE_URL}/` },
+      { name: "Produtos", url: `${SITE_URL}/produtos` },
+      { name: cat?.name || categoria, url: `${SITE_URL}/produtos/${categoria}` },
+      { name: fullName, url: canonical }
     ]
-  };
+  });
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: `${cat?.singleName || ""} ${product.name}`.trim(),
-    image: absoluteImages,
-    description:
-      product.description ||
-      cat?.description ||
-      "Produto em aço de alta durabilidade e resistência.",
+  // Sem "offers": a venda é por orçamento e não há preço público.
+  // O price "0.00" anterior era lido pelo Google como produto gratuito / preço inválido.
+  const jsonLd = productJsonLd({
+    name: fullName,
+    description: metaDescription,
+    images: absoluteImages,
     sku: product.slug,
-    brand: { "@type": "Brand", name: "GGL Móveis de Aço" },
-    offers: {
-      "@type": "Offer",
-      url: canonical,
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      priceCurrency: "BRL",
-      price: "0.00"
-    }
-  };
+    url: canonical,
+    categoryName: cat?.name,
+    models: models.map((model) => model.name)
+  });
 
   return (
     <div>
@@ -314,7 +297,7 @@ export default function SingleProduct({ product, categories, categoria, category
         <meta name="twitter:image" content={ogImage} />
         <link rel="canonical" href={canonical} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJson) }} />
       </Head>
 
       <main className="tw-mt-[140px] tw-mb-[100px] tw-relative">
@@ -338,11 +321,11 @@ export default function SingleProduct({ product, categories, categoria, category
                   >
                     <Image
                       src={activeVariantImage}
-                      alt={`${product.name} - principal`}
+                      alt={`${fullName} - modelo ${activeVariantTitle}`}
                       fill
                       sizes="100vw"
                       className="tw-object-contain tw-object-center tw-p-[10px]"
-                      priority={false}
+                      priority={activeVariantImage === images[0]}
                     />
                   </m.div>
                 </AnimatePresence>
@@ -363,6 +346,7 @@ export default function SingleProduct({ product, categories, categoria, category
                     width={520}
                     height={450}
                     zoom={2}
+                    priority={activeVariantImage === images[0]}
                     item_id={product.slug}
                     item_name={`${cat?.singleName || ""} ${product.name}`.trim()}
                     item_category={cat?.name}
@@ -407,7 +391,7 @@ export default function SingleProduct({ product, categories, categoria, category
                       >
                         <Image
                           src={image}
-                          alt={`${product.name} - ${i + 1}`}
+                          alt={`${fullName} - ${models[i]?.name ? `modelo ${models[i].name}` : `foto ${i + 1}`}`}
                           width={92}
                           height={92}
                           sizes="(min-width: 1280px) and (max-height: 820px) 84px, 92px"
@@ -438,21 +422,24 @@ export default function SingleProduct({ product, categories, categoria, category
               </Link>
             </nav>
             {badgeLabel ? <ProductBadge label={badgeLabel} className="tw-mb-[12px]" /> : null}
-            <div className="tw-min-h-[84px]">
+            {/* H1 fixo com o nome completo (ex.: "Armário Vestiário GRI"); o modelo selecionado anima logo abaixo. */}
+            <h1 className="tw-text-[38px] tw-leading-[1.05] tw-text-darkBlue">{fullName}</h1>
+            <div className="tw-min-h-[34px] tw-mt-[8px]">
               <AnimatePresence initial={false} mode="wait">
-                <m.h1
+                <m.p
                   key={activeVariantTitle}
-                  className="tw-text-[38px] tw-leading-[1.05] tw-text-darkBlue"
+                  className="tw-text-[20px] tw-leading-[1.2] tw-font-semibold tw-text-blue"
                   initial={{ opacity: 0, y: variantSwapOffset }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -variantSwapOffset }}
                   transition={variantSwapTransition}
+                  aria-live="polite"
                 >
-                  {activeVariantTitle}
-                </m.h1>
+                  Modelo {activeVariantTitle}
+                </m.p>
               </AnimatePresence>
             </div>
-            <p>{product.description}</p>
+            <p className="tw-mt-[10px]">{product.longDescription || product.description}</p>
 
             <h2 className="tw-text-[32px] tw-mt-[44px]">Medidas</h2>
 
