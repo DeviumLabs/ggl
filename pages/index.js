@@ -106,8 +106,8 @@ export default function Home({ categories }) {
   return (
     <div>
       <SeoHead
-        title="Móveis de Aço para Empresas | GGL Móveis de Aço"
-        description="Soluções em móveis de aço para empresas, escolas, indústrias e órgãos públicos. Conheça a GGL e solicite um orçamento."
+        title="Móveis de Aço Industrial e Armários Vestiários | GGL"
+        description="Fábrica de móveis de aço em Ponta Grossa-PR: armários vestiários, roupeiros, armários para garagem, estantes e arquivos para empresas. Peça orçamento."
         canonical="https://www.gglmoveis.com.br/"
         image="https://www.gglmoveis.com.br/assets/banners/uepg-banner1.png"
         jsonLd={organizationJsonLd()}
@@ -137,10 +137,18 @@ export default function Home({ categories }) {
                     GGL MÓVEIS DE AÇO <span className="tw-w-[6px] tw-h-[6px] tw-rounded-full tw-bg-cyan-200" aria-hidden="true" />
                   </small>
                   <h1 className="tw-text-[32px] md:tw-text-[48px] tw-leading-[1.08] tw-mt-[16px] tw-font-semibold">
-                    Estrutura profissional para ambientes que exigem durabilidade
+                    Móveis de aço industrial para ambientes que exigem durabilidade
                   </h1>
                   <p className="tw-max-w-[560px] tw-w-full tw-mt-[14px] tw-text-[16px] md:tw-text-[18px] tw-leading-[1.5] tw-text-slate-100">
-                    Soluções em móveis de aço com acabamento superior para indústria, comércio, escolas e órgãos públicos.
+                    Fábrica em Ponta Grossa-PR com{" "}
+                    <Link href="/produtos/armarios-vestiarios" className="tw-underline tw-underline-offset-2 hover:tw-text-white">
+                      armários vestiários e roupeiros de aço
+                    </Link>
+                    ,{" "}
+                    <Link href="/produtos/armarios-garagem" className="tw-underline tw-underline-offset-2 hover:tw-text-white">
+                      armários para garagem
+                    </Link>{" "}
+                    e móveis de aço para indústria, comércio, escolas e órgãos públicos.
                   </p>
                   <div className="tw-mt-[28px] tw-flex tw-flex-wrap tw-items-center tw-gap-[14px]">
                     <a

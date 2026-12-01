@@ -179,6 +179,19 @@ export default function CategoryPage({ category, products }) {
                     ))}
                   </ul>
                 ) : null}
+                {category.intro.related?.length ? (
+                  <p className="tw-mt-[16px] tw-text-[15px] tw-text-slate-600">
+                    Veja também:{" "}
+                    {category.intro.related.map((link, idx) => (
+                      <span key={link.href}>
+                        {idx > 0 ? ", " : null}
+                        <Link href={link.href} className="tw-text-blue tw-font-medium hover:tw-underline">
+                          {link.label}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
               </div>
             </Reveal>
           </section>
