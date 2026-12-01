@@ -24,7 +24,6 @@ export default function NotFoundPage() {
           content="A página que você tentou acessar não existe ou foi movida."
         />
         <meta name="robots" content="noindex, follow" />
-        <link rel="canonical" href="https://www.gglmoveis.com.br/404" />
       </Head>
 
       <main className="tw-mt-[120px] tw-mb-[130px] tw-max-w-[1024px] tw-mx-auto tw-px-[20px] tw-min-h-[55vh] tw-flex tw-items-center">
