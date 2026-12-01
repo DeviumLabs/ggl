@@ -1,6 +1,5 @@
 import "../styles/globals.css";
 import "react-toastify/dist/ReactToastify.css";
-import Script from "next/script";
 import CookieConsent from "react-cookie-consent";
 import { ToastContainer } from "react-toastify";
 import { useEffect, useRef } from "react";
@@ -69,7 +68,7 @@ export default function MyApp({ Component, pageProps }) {
       ad_personalization: "granted",
       analytics_storage: "granted"
     });
-    loadGTM();
+    window.gtag("set", "ads_data_redaction", false);
   };
 
   const handleDecline = () => {
@@ -80,34 +79,21 @@ export default function MyApp({ Component, pageProps }) {
       ad_personalization: "denied",
       analytics_storage: "denied"
     });
+    window.gtag("set", "ads_data_redaction", true);
   };
 
+  // Consent Mode v2 avançado: o GTM carrega sempre, com o consentimento definido no
+  // script "consent-default" (negado até o visitante aceitar). Sem consentimento, as
+  // tags do Google não gravam cookies e enviam só pings anônimos, que o Google usa
+  // para modelar conversões de quem recusou ou ignorou o banner.
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    const cookie = document.cookie.split("; ").find((c) => c.startsWith("ggl-consent="));
-    if (!cookie) return;
-    const value = decodeURIComponent(cookie.split("=")[1]);
-    if (value === "true") handleAccept();
-    else if (value === "false") handleDecline();
+    loadGTM();
   }, []);
 
   const getLayout = Component.getLayout || ((page) => <SiteLayout>{page}</SiteLayout>);
 
   return (
     <div className={`${jakarta.className} ${jakarta.variable} ${merri.variable} ${nanum.variable}`}>
-      <Script id="consent-default" strategy="beforeInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('consent', 'default', {
-            ad_storage: 'denied',
-            ad_user_data: 'denied',
-            ad_personalization: 'denied',
-            analytics_storage: 'denied'
-          });
-        `}
-      </Script>
-
       <MotionProvider>
         {getLayout(<Component {...pageProps} />)}
 
