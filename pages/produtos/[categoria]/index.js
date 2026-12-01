@@ -87,7 +87,7 @@ export default function CategoryPage({ category, products }) {
   return (
     <div>
       <SeoHead
-        title={`${category.name} | GGL Móveis de Aço`}
+        title={category.seoTitle || `${category.name} | GGL Móveis de Aço`}
         description={category.description || `Conheça os produtos da categoria ${category.name} da GGL Móveis de Aço.`}
         canonical={`https://www.gglmoveis.com.br/produtos/${category.slug}`}
         image={firstProductImage}
@@ -158,6 +158,31 @@ export default function CategoryPage({ category, products }) {
             );
           })}
         </RevealGroup>
+
+        {category.intro ? (
+          <section className="tw-px-[20px] tw-pb-[72px]">
+            <Reveal variant="subtle">
+              <div className="tw-max-w-[1240px] tw-mx-auto tw-rounded-[28px] tw-border tw-border-slate-200/80 tw-bg-white tw-p-[22px] md:tw-p-[30px] tw-shadow-[0_16px_28px_-24px_rgba(15,23,42,0.5)]">
+                <h2 className="tw-text-[24px] md:tw-text-[28px] tw-leading-[1.15] tw-text-darkBlue">{category.intro.title}</h2>
+                {(category.intro.paragraphs || []).map((text) => (
+                  <p key={text} className="tw-mt-[12px] tw-max-w-[900px] tw-text-[16px] tw-text-slate-600">
+                    {text}
+                  </p>
+                ))}
+                {category.intro.bullets?.length ? (
+                  <ul className="tw-mt-[16px] tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-[8px] tw-text-[15px] tw-text-slate-700">
+                    {category.intro.bullets.map((item) => (
+                      <li key={item} className="tw-flex tw-gap-[8px]">
+                        <span aria-hidden="true" className="tw-text-blue">✓</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </Reveal>
+          </section>
+        ) : null}
 
         <section className="tw-px-[20px] tw-mt-[2px]">
           <Reveal variant="subtle">

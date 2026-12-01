@@ -441,6 +441,20 @@ export default function SingleProduct({ product, categories, categoria, category
             </div>
             <p className="tw-mt-[10px]">{product.longDescription || product.description}</p>
 
+            {product.specs?.length ? (
+              <>
+                <h2 className="tw-text-[24px] tw-mt-[32px]">Características</h2>
+                <dl className="tw-mt-[12px] tw-grid tw-grid-cols-1 tw-gap-[8px] tw-text-[15px]">
+                  {product.specs.map((spec) => (
+                    <div key={spec.label} className="tw-flex tw-flex-col sm:tw-flex-row sm:tw-gap-[10px] tw-border-b tw-border-slate-200/80 tw-pb-[8px]">
+                      <dt className="tw-font-semibold tw-text-darkBlue sm:tw-w-[130px] sm:tw-shrink-0">{spec.label}</dt>
+                      <dd className="tw-text-slate-600">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : null}
+
             <h2 className="tw-text-[32px] tw-mt-[44px]">Medidas</h2>
 
             <div className="md:tw-hidden tw-mt-[14px] tw-flex tw-flex-col tw-gap-[10px]">
