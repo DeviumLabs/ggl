@@ -7,10 +7,11 @@ import { videoListJsonLd } from "../lib/seo/buildJsonLd";
 import { trackVideoClick, trackVideoImpression, trackVideoPlay, trackViewVideoList } from "../lib/analytics/events";
 
 const videos = [
-  { name: "Montagem de Gôndola Central", id: "nPwJHr-P7ek", audience: "Comércio e varejo" },
-  { name: "Montagem de Estante de Armazenamento", id: "Wr1YHpplRbE", audience: "Logística e estoque" },
-  { name: "Montagem da Estante Biblioteca", id: "r7wG3CCayP0", audience: "Educação e acervos" },
-  { name: "Estante Biblioteca com Sistema de Encaixe", id: "_l0TqQY2HPk", audience: "Instalação rápida" }
+  // uploadDate e duration vêm do YouTube; o Google exige uploadDate no VideoObject.
+  { name: "Montagem de Gôndola Central", id: "nPwJHr-P7ek", audience: "Comércio e varejo", uploadDate: "2010-06-24T08:27:22-07:00", duration: "PT2M7S" },
+  { name: "Montagem de Estante de Armazenamento", id: "Wr1YHpplRbE", audience: "Logística e estoque", uploadDate: "2010-06-24T08:21:02-07:00", duration: "PT1M59S" },
+  { name: "Montagem da Estante Biblioteca", id: "r7wG3CCayP0", audience: "Educação e acervos", uploadDate: "2010-06-24T08:06:10-07:00", duration: "PT2M42S" },
+  { name: "Estante Biblioteca com Sistema de Encaixe", id: "_l0TqQY2HPk", audience: "Instalação rápida", uploadDate: "2010-06-24T07:54:06-07:00", duration: "PT2M0S" }
 ];
 
 export default function Videos() {
@@ -156,7 +157,7 @@ export default function Videos() {
 
   const jsonLd = videoListJsonLd({
     name: "Vídeos de Montagem GGL",
-    items: videos.map((v) => ({ id: v.id, name: v.name }))
+    items: videos.map((v) => ({ id: v.id, name: v.name, uploadDate: v.uploadDate, duration: v.duration }))
   });
 
   return (
