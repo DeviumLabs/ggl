@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
@@ -101,17 +101,22 @@ export default function SingleProduct({ product, categories, categoria, category
     setShowAllModels(false);
   }, [images, models, product?.name]);
 
+  // view_item: uma vez por produto aberto. Antes o efeito dependia do modelo selecionado
+  // (titlePrincipal) e disparava de novo a cada troca de miniatura, inflando as visualizações.
+  const viewedItemRef = useRef(null);
   useEffect(() => {
     if (!product?.slug || !cat || typeof window === "undefined") return;
+    if (viewedItemRef.current === product.slug) return;
+    viewedItemRef.current = product.slug;
     trackProductView({
       item_id: product.slug,
       item_name: `${cat.singleName || ""} ${product.name}`.trim(),
       item_category: cat.name,
       item_category2: cat.slug,
-      item_variant: titlePrincipal,
+      item_variant: models[0]?.name || product?.name || "",
       location: "product_page"
     });
-  }, [product?.slug, product?.name, cat, titlePrincipal]);
+  }, [product?.slug, product?.name, cat, models]);
 
   useEffect(() => {
     if (!product?.slug || !cat || typeof window === "undefined") return;

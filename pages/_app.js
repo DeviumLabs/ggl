@@ -7,9 +7,23 @@ import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import MotionProvider from "../components/animations/MotionProvider";
 import SiteLayout from "../components/layout/SiteLayout";
+import { dlPush } from "../lib/analytics/dataLayer";
 import { Plus_Jakarta_Sans, Merriweather, Nanum_Gothic } from "next/font/google";
 
 const Whatsapp = dynamic(() => import("../components/whatsapp"), { ssr: false });
+
+// Core Web Vitals (LCP, CLS, INP, FCP, TTFB) para o GA4, pelo evento "web_vitals" que o GTM já lê.
+// Só as métricas oficiais ("web-vital"): o Next também reporta medições internas que não interessam.
+export function reportWebVitals(metric) {
+  if (metric.label !== "web-vital") return;
+  dlPush("web_vitals", {
+    metric_id: metric.id,
+    metric_name: metric.name,
+    metric_label: metric.label,
+    // CLS é fração (ex.: 0,08); multiplicamos por 1000 para caber em número inteiro no GA4.
+    metric_value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value)
+  });
+}
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
