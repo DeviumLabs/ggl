@@ -131,10 +131,19 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
     const gbraid = params.get("gbraid");
     const wbraid = params.get("wbraid");
 
+    // Identificadores de clique de anúncio valem 90 dias; depois disso são descartados.
+    const TTL_MS = 90 * 24 * 60 * 60 * 1000;
     const setBest = (key, urlVal) => {
       if (urlVal) {
         localStorage.setItem(key, urlVal);
+        localStorage.setItem(`${key}_ts`, String(Date.now()));
         return urlVal;
+      }
+      const ts = Number(localStorage.getItem(`${key}_ts`) || 0);
+      if (ts && Date.now() - ts > TTL_MS) {
+        localStorage.removeItem(key);
+        localStorage.removeItem(`${key}_ts`);
+        return "";
       }
       return localStorage.getItem(key) || "";
     };
@@ -212,7 +221,7 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
 
     const vals = getValues();
     if (vals.website) {
-      reset({ tipo_pessoa: "pf", razao_social: "", message: "", source_url: vals.source_url || "" });
+      reset({ tipo_pessoa: "pf", razao_social: "", message: "", source_url: vals.source_url || "", gclid: vals.gclid || "", gbraid: vals.gbraid || "", wbraid: vals.wbraid || "" });
       return;
     }
 
@@ -247,7 +256,6 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
       });
 
       const { first_name, last_name } = splitName(pendingPayload.name);
-      const cleanedCompany = (pendingPayload.razao_social || "").toString().trim();
       const cleanedCity = norm(pendingPayload.cidade);
       const cleanedRegion = (pendingPayload.estado || "").toString().trim().toUpperCase();
       const cleanedEmail = norm(pendingPayload.email);
@@ -256,7 +264,6 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
       trackContactFormSubmitSuccess({
         form_id: "contact_form",
         channel: "email",
-        company: cleanedCompany,
         city: cleanedCity,
         state: cleanedRegion,
         lead_type: pendingPayload.tipo_pessoa,
@@ -265,11 +272,11 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
       });
 
       trackGenerateLead({
+        channel: "email",
         value: getLeadValue(pendingPayload.tipo_pessoa),
         currency: "BRL",
         form_id: "contact_form",
         item_name: itemName,
-        company: cleanedCompany,
         city: cleanedCity,
         state: cleanedRegion,
         lead_type: pendingPayload.tipo_pessoa,
@@ -292,7 +299,7 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
       );
       setModalOpen(false);
       setPendingPayload(null);
-      reset({ tipo_pessoa: "pf", razao_social: "", message: "", source_url: getValues("source_url") || "" });
+      reset({ tipo_pessoa: "pf", razao_social: "", message: "", source_url: getValues("source_url") || "", gclid: getValues("gclid") || "", gbraid: getValues("gbraid") || "", wbraid: getValues("wbraid") || "" });
     } catch {
       trackContactFormSubmitError({ form_id: "contact_form", channel: "email" });
       toast.error("Houve um erro ao enviar. Tente novamente mais tarde.");
@@ -330,7 +337,6 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
     const text = encodeURIComponent(lines.join("\n"));
     const href = `https://wa.me/${whatsappNumber}?text=${text}`;
 
-    const cleanedCompanyWa = (pendingPayload.razao_social || "").toString().trim();
     const cleanedCityWa = norm(pendingPayload.cidade);
     const cleanedRegionWa = (pendingPayload.estado || "").toString().trim().toUpperCase();
     const cleanedEmailWa = norm(pendingPayload.email);
@@ -351,7 +357,6 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
     trackContactFormSubmitSuccess({
       form_id: "contact_form",
       channel: "whatsapp",
-      company: cleanedCompanyWa,
       city: cleanedCityWa,
       state: cleanedRegionWa,
       lead_type: pendingPayload.tipo_pessoa,
@@ -360,11 +365,11 @@ export default function ContactForm({ budgetMessage, itemName = "" }) {
     });
 
     trackGenerateLead({
+      channel: "whatsapp",
       value: getLeadValue(pendingPayload.tipo_pessoa),
       currency: "BRL",
       form_id: "contact_form",
       item_name: itemName,
-      company: cleanedCompanyWa,
       city: cleanedCityWa,
       state: cleanedRegionWa,
       lead_type: pendingPayload.tipo_pessoa,

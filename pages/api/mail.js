@@ -100,13 +100,22 @@ export default async function handler(req, res) {
     const parsedTo = parseList(process.env.MAIL_TO);
     const toList = parsedTo.length ? parsedTo : DEFAULT_TO;
 
-    const data = await resend.emails.send({
+    // O Resend (v4) NÃO lança exceção quando a API recusa o envio: devolve { data, error }.
+    // Sem checar `error`, o site mostrava "enviado com sucesso" (e o GA4/Ads contavam um lead)
+    // mesmo quando o e-mail não saiu.
+    const { data, error } = await resend.emails.send({
       from: process.env.MAIL_FROM || "GGL Móveis <contato@dotwave.com.br>",
       to: toList,
       subject: "Novo contato via site - GGL Móveis",
       html,
       reply_to: replyToHeader
     });
+
+    if (error) {
+      // Só o tipo do erro vai para o log: nunca dados do contato.
+      console.error("[mail] Resend recusou o envio:", error.name || "erro");
+      return res.status(502).json({ error: "Erro ao enviar e-mail" });
+    }
 
     return res.status(200).json({ success: true, id: data?.id || null });
   } catch {
