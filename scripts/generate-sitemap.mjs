@@ -17,6 +17,7 @@ const urls = [];
 urls.push({ loc: `${siteUrl}/`, changefreq: "monthly", priority: "1.0" });
 urls.push({ loc: `${siteUrl}/produtos`, changefreq: "monthly", priority: "0.9" });
 urls.push({ loc: `${siteUrl}/videos`, changefreq: "monthly", priority: "0.6" });
+urls.push({ loc: `${siteUrl}/politica-de-privacidade`, changefreq: "yearly", priority: "0.3" });
 
 for (const slug of getAllCategorySlugs()) {
   urls.push({ loc: `${siteUrl}/produtos/${slug}`, changefreq: "monthly", priority: "0.8" });
