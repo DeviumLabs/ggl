@@ -163,6 +163,11 @@ export default function Footer() {
               GGL INDUSTRIA DE MOVEIS DE ACO LTDA | CNPJ 02.985.342/0001-33
             </p>
             <p className="tw-text-slate-100 tw-text-sm">
+              <Link href="/politica-de-privacidade" className="hover:tw-underline">
+                Política de Privacidade
+              </Link>
+            </p>
+            <p className="tw-text-slate-100 tw-text-sm">
               &copy; {new Date().getFullYear()} GGL Móveis. Todos os direitos reservados |{" "}
               <a href="https://dotwave.com.br/" target="_blank" rel="noopener noreferrer" className="hover:tw-underline">
                 Desenvolvido por <strong>DotWave</strong>
