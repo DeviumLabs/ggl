@@ -1,6 +1,7 @@
 import "../styles/globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import Link from "next/link";
+import { useReportWebVitals } from "next/web-vitals";
 import CookieConsent from "react-cookie-consent";
 import { ToastContainer } from "react-toastify";
 import { useEffect, useRef } from "react";
@@ -13,13 +14,14 @@ import { Plus_Jakarta_Sans, Merriweather, Nanum_Gothic } from "next/font/google"
 const Whatsapp = dynamic(() => import("../components/whatsapp"), { ssr: false });
 
 // Core Web Vitals (LCP, CLS, INP, FCP, TTFB) para o GA4, pelo evento "web_vitals" que o GTM já lê.
-// Só as métricas oficiais ("web-vital"): o Next também reporta medições internas que não interessam.
-export function reportWebVitals(metric) {
-  if (metric.label !== "web-vital") return;
+// Precisa ser pelo hook useReportWebVitals: no Next 16, o `export reportWebVitals` do _app só
+// recebe medições internas do Next (hidratação, renderização), nunca as Web Vitals.
+// A função fica fora do componente para o hook não registrar os observadores de novo a cada render.
+function sendWebVital(metric) {
   dlPush("web_vitals", {
     metric_id: metric.id,
     metric_name: metric.name,
-    metric_label: metric.label,
+    metric_label: "web-vital",
     // CLS é fração (ex.: 0,08); multiplicamos por 1000 para caber em número inteiro no GA4.
     metric_value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value)
   });
@@ -42,6 +44,7 @@ const nanum = Nanum_Gothic({
 });
 
 export default function MyApp({ Component, pageProps }) {
+  useReportWebVitals(sendWebVital);
   const gtmLoadedRef = useRef(false);
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-NMZW62HG";
 
